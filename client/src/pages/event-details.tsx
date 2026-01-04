@@ -14,6 +14,9 @@ export default function EventDetails() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
+  // Check for admin privilege via URL param
+  const isAdmin = new URLSearchParams(window.location.search).get("admin") === "true";
+
   const { data: event, isLoading: eventLoading, error: eventError } = useEvent(eventId);
   const { data: availabilities, isLoading: availLoading } = useEventAvailabilities(eventId);
   const { mutate: addAvailability, isPending: isSubmitting } = useAddAvailability(eventId);
@@ -165,12 +168,16 @@ export default function EventDetails() {
               </>
             ) : (
               <>
-                <Button variant="ghost" size="icon" onClick={handleEditEvent} title="Edit event">
-                  <Edit2 className="w-4 h-4" />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={handleDeleteEvent} className="text-destructive" title="Delete event">
-                  <Trash2 className="w-4 h-4" />
-                </Button>
+                {isAdmin && (
+                  <>
+                    <Button variant="ghost" size="icon" onClick={handleEditEvent} title="Edit event">
+                      <Edit2 className="w-4 h-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={handleDeleteEvent} className="text-destructive" title="Delete event">
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </>
+                )}
                 <Button variant="outline" size="sm" onClick={copyLink} className="shrink-0 gap-2">
                   <Share2 className="w-4 h-4" />
                   <span className="hidden sm:inline">Share</span>
@@ -331,14 +338,16 @@ export default function EventDetails() {
                       <React.Fragment key={person.id}>
                         <div className="py-2 text-sm font-medium truncate pr-4 flex items-center justify-between group">
                           <span className="truncate">{person.participantName}</span>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-6 w-6 opacity-0 group-hover:opacity-100 text-destructive transition-opacity"
-                            onClick={() => handleRemoveParticipant(person.id, person.participantName)}
-                          >
-                            <X className="w-3 h-3" />
-                          </Button>
+                          {isAdmin && (
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-6 w-6 opacity-0 group-hover:opacity-100 text-destructive transition-opacity"
+                              onClick={() => handleRemoveParticipant(person.id, person.participantName)}
+                            >
+                              <X className="w-3 h-3" />
+                            </Button>
+                          )}
                         </div>
                         <div className="flex gap-2 py-2">
                           {possibleDates.map(dateStr => {

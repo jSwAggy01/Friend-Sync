@@ -94,7 +94,7 @@ export default function AdminDashboard() {
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    onClick={() => setLocation(`/event/${event.id}`)}
+                    onClick={() => setLocation(`/event/${event.id}?admin=true`)}
                   >
                     Manage
                   </Button>
