@@ -10,6 +10,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export default function AdminDashboard() {
   const [password, setPassword] = useState("");
   const [isAuthorized, setIsAuthorized] = useState(false);
+  const [error, setError] = useState(false);
   const [, setLocation] = useLocation();
 
   const { data: events, isLoading } = useQuery({
@@ -26,8 +27,10 @@ export default function AdminDashboard() {
     e.preventDefault();
     if (password === "jenna") {
       setIsAuthorized(true);
+      setError(false);
     } else {
-      alert("Incorrect password");
+      setError(true);
+      setPassword("");
     }
   };
 
@@ -42,13 +45,24 @@ export default function AdminDashboard() {
             <h1 className="text-2xl font-bold">Admin Access</h1>
             <p className="text-muted-foreground">Please enter the administrator password.</p>
             <form onSubmit={handleLogin} className="space-y-4">
-              <Input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoFocus
-              />
+              <div className="space-y-2">
+                <Input
+                  type="password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError(false);
+                  }}
+                  autoFocus
+                  className={error ? "border-destructive focus:ring-destructive/20" : ""}
+                />
+                {error && (
+                  <p className="text-xs font-medium text-destructive animate-in fade-in slide-in-from-top-1">
+                    Incorrect password. Please try again.
+                  </p>
+                )}
+              </div>
               <Button type="submit" className="w-full">
                 Login
               </Button>

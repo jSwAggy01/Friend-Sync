@@ -107,7 +107,9 @@ export default function EventDetails() {
 
   // Copy link
   const copyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("admin");
+    navigator.clipboard.writeText(url.toString());
     toast({ title: "Link copied!", description: "Share this URL with your friends." });
   };
 

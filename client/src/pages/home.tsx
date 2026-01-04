@@ -69,8 +69,8 @@ export default function Home() {
               transition={{ delay: 0.1 }}
               className="text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight text-foreground"
             >
-              Friend Sync <br className="hidden sm:block"/>
-              <span className="text-primary bg-clip-text">perfect timing.</span>
+              Find the perfect time <br className="hidden sm:block"/>
+              <span className="text-primary bg-clip-text">without the chaos.</span>
             </motion.h1>
             
             <motion.p 
