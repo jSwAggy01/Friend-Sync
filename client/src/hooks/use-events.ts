@@ -41,6 +41,7 @@ export function useUpdateEvent(id: string) {
 }
 
 export function useDeleteEvent() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
       const url = buildUrl(api.events.deleteEvent.path, { id });
@@ -49,6 +50,9 @@ export function useDeleteEvent() {
         credentials: "include",
       });
       if (!res.ok) throw new Error("Failed to delete event");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.events.list.path] });
     },
   });
 }
