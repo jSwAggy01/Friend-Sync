@@ -20,6 +20,39 @@ export function useEvent(id: string) {
   });
 }
 
+export function useUpdateEvent(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: any) => {
+      const url = buildUrl(api.events.update.path, { id });
+      const res = await fetch(url, {
+        method: api.events.update.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to update event");
+      return api.events.update.responses[200].parse(await res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.events.get.path, id] });
+    },
+  });
+}
+
+export function useDeleteEvent() {
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const url = buildUrl(api.events.deleteEvent.path, { id });
+      const res = await fetch(url, {
+        method: api.events.deleteEvent.method,
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to delete event");
+    },
+  });
+}
+
 export function useCreateEvent() {
   return useMutation({
     mutationFn: async (data: CreateEventInput) => {
@@ -80,6 +113,25 @@ export function useAddAvailability(eventId: string) {
         throw new Error("Failed to submit availability");
       }
       return api.events.addAvailability.responses[201].parse(await res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ 
+        queryKey: [api.events.listAvailabilities.path, eventId] 
+      });
+    },
+  });
+}
+
+export function useRemoveAvailability(eventId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (availabilityId: number) => {
+      const url = buildUrl(api.events.removeAvailability.path, { id: eventId, availabilityId });
+      const res = await fetch(url, {
+        method: api.events.removeAvailability.method,
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to remove availability");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ 

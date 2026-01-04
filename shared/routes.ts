@@ -97,7 +97,7 @@ export const api = {
         404: errorSchemas.notFound,
       },
     },
-    delete: {
+    deleteEvent: {
       method: 'DELETE' as const,
       path: '/api/events/:id',
       responses: {

@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from "react";
-import { useRoute } from "wouter";
-import { useEvent, useEventAvailabilities, useAddAvailability } from "@/hooks/use-events";
+import { useRoute, useLocation } from "wouter";
+import { useEvent, useEventAvailabilities, useAddAvailability, useRemoveAvailability, useUpdateEvent, useDeleteEvent } from "@/hooks/use-events";
 import { Button, Input, Card, cn } from "@/components/ui-elements";
 import { format, parseISO, isSameDay } from "date-fns";
-import { Share2, Check, Copy, UserPlus, Users, Calendar as CalendarIcon, Loader2, Sparkles } from "lucide-react";
+import { Share2, Check, Copy, UserPlus, Users, Calendar as CalendarIcon, Loader2, Sparkles, Trash2, Edit2, X, Save } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 
@@ -11,15 +11,62 @@ export default function EventDetails() {
   const [, params] = useRoute("/event/:id");
   const eventId = params?.id || "";
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const { data: event, isLoading: eventLoading, error: eventError } = useEvent(eventId);
   const { data: availabilities, isLoading: availLoading } = useEventAvailabilities(eventId);
   const { mutate: addAvailability, isPending: isSubmitting } = useAddAvailability(eventId);
+  const { mutate: removeAvailability } = useRemoveAvailability(eventId);
+  const { mutate: updateEvent } = useUpdateEvent(eventId);
+  const { mutate: deleteEvent } = useDeleteEvent();
 
   // State for the response form
   const [participantName, setParticipantName] = useState("");
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<"respond" | "results">("respond");
+
+  // Edit states
+  const [isEditingEvent, setIsEditingEvent] = useState(false);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+
+  const handleEditEvent = () => {
+    if (event) {
+      setEditTitle(event.title);
+      setEditDescription(event.description || "");
+      setIsEditingEvent(true);
+    }
+  };
+
+  const handleSaveEvent = () => {
+    updateEvent({ title: editTitle, description: editDescription }, {
+      onSuccess: () => {
+        setIsEditingEvent(false);
+        toast({ title: "Event updated" });
+      }
+    });
+  };
+
+  const handleDeleteEvent = () => {
+    if (confirm("Are you sure you want to delete this event? This cannot be undone.")) {
+      deleteEvent(eventId, {
+        onSuccess: () => {
+          toast({ title: "Event deleted" });
+          setLocation("/");
+        }
+      });
+    }
+  };
+
+  const handleRemoveParticipant = (id: number, name: string) => {
+    if (confirm(`Remove ${name}'s availability?`)) {
+      removeAvailability(id, {
+        onSuccess: () => {
+          toast({ title: "Participant removed" });
+        }
+      });
+    }
+  };
 
   // Helper to check if a date string is selected in our local state
   const isDateSelected = (isoDate: string) => selectedDates.includes(isoDate);
@@ -94,13 +141,45 @@ export default function EventDetails() {
       {/* Header / Nav */}
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <h1 className="font-display font-bold text-lg sm:text-xl truncate text-foreground pr-4">
-            {event.title}
-          </h1>
-          <Button variant="outline" size="sm" onClick={copyLink} className="shrink-0 gap-2">
-            <Share2 className="w-4 h-4" />
-            <span className="hidden sm:inline">Share</span>
-          </Button>
+          <div className="flex items-center gap-4 flex-1 truncate">
+            {isEditingEvent ? (
+              <Input
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="max-w-xs h-9"
+              />
+            ) : (
+              <h1 className="font-display font-bold text-lg sm:text-xl truncate text-foreground pr-4">
+                {event.title}
+              </h1>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {isEditingEvent ? (
+              <>
+                <Button variant="ghost" size="icon" onClick={() => setIsEditingEvent(false)}>
+                  <X className="w-4 h-4" />
+                </Button>
+                <Button variant="default" size="sm" onClick={handleSaveEvent} className="gap-2">
+                  <Save className="w-4 h-4" />
+                  Save
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" size="icon" onClick={handleEditEvent} title="Edit event">
+                  <Edit2 className="w-4 h-4" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={handleDeleteEvent} className="text-destructive" title="Delete event">
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+                <Button variant="outline" size="sm" onClick={copyLink} className="shrink-0 gap-2">
+                  <Share2 className="w-4 h-4" />
+                  <span className="hidden sm:inline">Share</span>
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
@@ -108,9 +187,18 @@ export default function EventDetails() {
         
         {/* Event Meta */}
         <div className="mb-10 space-y-4">
-          <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
-            {event.description || "No description provided."}
-          </p>
+          {isEditingEvent ? (
+            <textarea
+              value={editDescription}
+              onChange={(e) => setEditDescription(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl bg-white border-2 border-border/50 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all resize-none min-h-[100px]"
+              placeholder="Add description..."
+            />
+          ) : (
+            <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
+              {event.description || "No description provided."}
+            </p>
+          )}
         </div>
 
         {/* Tabs */}
@@ -243,8 +331,16 @@ export default function EventDetails() {
                     {/* Participants Rows */}
                     {availabilities?.map(person => (
                       <React.Fragment key={person.id}>
-                        <div className="py-2 text-sm font-medium truncate pr-4 flex items-center">
-                          {person.participantName}
+                        <div className="py-2 text-sm font-medium truncate pr-4 flex items-center justify-between group">
+                          <span className="truncate">{person.participantName}</span>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-6 w-6 opacity-0 group-hover:opacity-100 text-destructive transition-opacity"
+                            onClick={() => handleRemoveParticipant(person.id, person.participantName)}
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
                         </div>
                         <div className="flex gap-2 py-2">
                           {possibleDates.map(dateStr => {

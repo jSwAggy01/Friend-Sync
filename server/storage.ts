@@ -15,7 +15,7 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   async createEvent(insertEvent: InsertEvent): Promise<Event> {
-    const [event] = await db.insert(events).values(insertEvent).returning();
+    const [event] = await db.insert(events).values(insertEvent as any).returning();
     return event;
   }
 
@@ -25,7 +25,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateEvent(id: string, updates: Partial<InsertEvent>): Promise<Event> {
-    const [event] = await db.update(events).set(updates).where(eq(events.id, id)).returning();
+    const [event] = await db.update(events).set(updates as any).where(eq(events.id, id)).returning();
     if (!event) throw new Error("Event not found");
     return event;
   }
@@ -36,7 +36,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async addAvailability(insertAvailability: InsertAvailability): Promise<Availability> {
-    const [availability] = await db.insert(availabilities).values(insertAvailability).returning();
+    const [availability] = await db.insert(availabilities).values(insertAvailability as any).returning();
     return availability;
   }
 
