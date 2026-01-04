@@ -40,6 +40,8 @@ export const insertEventSchema = createInsertSchema(events).omit({
   createdAt: true 
 });
 
+export const updateEventSchema = insertEventSchema.partial();
+
 export const insertAvailabilitySchema = createInsertSchema(availabilities).omit({ 
   id: true, 
   createdAt: true 
@@ -53,6 +55,7 @@ export type Availability = typeof availabilities.$inferSelect;
 export type InsertAvailability = z.infer<typeof insertAvailabilitySchema>;
 
 export type CreateEventRequest = InsertEvent;
+export type UpdateEventRequest = Partial<InsertEvent>;
 export type CreateAvailabilityRequest = InsertAvailability;
 
 export type EventResponse = Event;

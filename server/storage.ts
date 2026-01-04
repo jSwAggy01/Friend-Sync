@@ -5,8 +5,11 @@ import { eq } from "drizzle-orm";
 export interface IStorage {
   createEvent(event: InsertEvent): Promise<Event>;
   getEvent(id: string): Promise<Event | undefined>;
+  updateEvent(id: string, updates: Partial<InsertEvent>): Promise<Event>;
+  deleteEvent(id: string): Promise<void>;
   addAvailability(availability: InsertAvailability): Promise<Availability>;
   getAvailabilities(eventId: string): Promise<Availability[]>;
+  removeAvailability(id: number): Promise<void>;
   getAllEvents(): Promise<Event[]>;
 }
 
@@ -21,6 +24,17 @@ export class DatabaseStorage implements IStorage {
     return event;
   }
 
+  async updateEvent(id: string, updates: Partial<InsertEvent>): Promise<Event> {
+    const [event] = await db.update(events).set(updates).where(eq(events.id, id)).returning();
+    if (!event) throw new Error("Event not found");
+    return event;
+  }
+
+  async deleteEvent(id: string): Promise<void> {
+    await db.delete(availabilities).where(eq(availabilities.eventId, id));
+    await db.delete(events).where(eq(events.id, id));
+  }
+
   async addAvailability(insertAvailability: InsertAvailability): Promise<Availability> {
     const [availability] = await db.insert(availabilities).values(insertAvailability).returning();
     return availability;
@@ -28,6 +42,10 @@ export class DatabaseStorage implements IStorage {
 
   async getAvailabilities(eventId: string): Promise<Availability[]> {
     return await db.select().from(availabilities).where(eq(availabilities.eventId, eventId));
+  }
+
+  async removeAvailability(id: number): Promise<void> {
+    await db.delete(availabilities).where(eq(availabilities.id, id));
   }
 
   async getAllEvents(): Promise<Event[]> {
