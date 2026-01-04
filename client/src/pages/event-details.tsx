@@ -3,10 +3,20 @@ import { useRoute, useLocation } from "wouter";
 import { useEvent, useEventAvailabilities, useAddAvailability, useRemoveAvailability, useUpdateEvent, useDeleteEvent } from "@/hooks/use-events";
 import { Button, Input, Card, cn } from "@/components/ui-elements";
 import { format, parseISO } from "date-fns";
-import { UserPlus, Users, Share2, Check, Loader2, Sparkles, Trash2, Edit2, X, Save } from "lucide-react";
+import { UserPlus, Users, Share2, Check, Loader2, Sparkles, Trash2, Edit2, X, Save, AlertTriangle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle } from "@/components/theme-toggle";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function EventDetails() {
   const [, params] = useRoute("/event/:id");
@@ -31,6 +41,7 @@ export default function EventDetails() {
 
   // Edit states
   const [isEditingEvent, setIsEditingEvent] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
 
@@ -52,14 +63,12 @@ export default function EventDetails() {
   };
 
   const handleDeleteEvent = () => {
-    if (confirm("Are you sure you want to delete this event? This cannot be undone.")) {
-      deleteEvent(eventId, {
-        onSuccess: () => {
-          toast({ title: "Event deleted" });
-          setLocation("/");
-        }
-      });
-    }
+    deleteEvent(eventId, {
+      onSuccess: () => {
+        toast({ title: "Event deleted" });
+        setLocation("/");
+      }
+    });
   };
 
   const handleRemoveParticipant = (id: number, name: string) => {
@@ -175,7 +184,7 @@ export default function EventDetails() {
                     <Button variant="ghost" size="icon" onClick={handleEditEvent} title="Edit event">
                       <Edit2 className="w-4 h-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={handleDeleteEvent} className="text-destructive" title="Delete event">
+                    <Button variant="ghost" size="icon" onClick={() => setShowDeleteDialog(true)} className="text-destructive" title="Delete event">
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </>
@@ -418,6 +427,26 @@ export default function EventDetails() {
         </AnimatePresence>
       </main>
       <ThemeToggle />
+
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-destructive" />
+              Delete Event
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this event? This cannot be undone and all participant availability data will be lost.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteEvent} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete Event
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
