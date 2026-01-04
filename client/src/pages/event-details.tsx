@@ -3,7 +3,7 @@ import { useRoute } from "wouter";
 import { useEvent, useEventAvailabilities, useAddAvailability } from "@/hooks/use-events";
 import { Button, Input, Card, cn } from "@/components/ui-elements";
 import { format, parseISO, isSameDay } from "date-fns";
-import { Share2, Check, Copy, UserPlus, Users, Calendar as CalendarIcon, Loader2 } from "lucide-react";
+import { Share2, Check, Copy, UserPlus, Users, Calendar as CalendarIcon, Loader2, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 
