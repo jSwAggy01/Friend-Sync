@@ -1,13 +1,9 @@
-import type { Express } from "express";
-import type { Server } from "http";
-import { storage } from "./storage";
 import { api } from "@shared/routes";
+import { storage } from "./storage";
 import { z } from "zod";
+import type { Express } from "express";
 
-export async function registerRoutes(
-  httpServer: Server,
-  app: Express
-): Promise<Server> {
+export async function registerRoutes(app: Express) {
   // Create Event
   app.post(api.events.create.path, async (req, res) => {
     try {
@@ -16,13 +12,19 @@ export async function registerRoutes(
       res.status(201).json(event);
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({
+        return res.status(400).json({ 
           message: err.errors[0].message,
-          field: err.errors[0].path.join('.'),
+          field: err.errors[0].path.join('.') 
         });
       }
-      throw err;
+      res.status(500).json({ message: "Internal server error" });
     }
+  });
+
+  // List All Events (for admin)
+  app.get(api.events.list.path, async (_req, res) => {
+    const events = await storage.getAllEvents();
+    res.json(events);
   });
 
   // Get Event
@@ -49,12 +51,12 @@ export async function registerRoutes(
           field: err.errors[0].path.join('.'),
         });
       }
-      res.status(404).json({ message: "Event not found" });
+      res.status(404).json({ message: 'Event not found' });
     }
   });
 
   // Delete Event
-  app.delete(api.events.delete.path, async (req, res) => {
+  app.delete(api.events.deleteEvent.path, async (req, res) => {
     const id = req.params.id;
     await storage.deleteEvent(id);
     res.status(204).end();
@@ -64,30 +66,23 @@ export async function registerRoutes(
   app.post(api.events.addAvailability.path, async (req, res) => {
     try {
       const eventId = req.params.id;
-      // We need to inject the eventId into the body or validate it
       const input = api.events.addAvailability.input.parse(req.body);
       
       const availability = await storage.addAvailability({
         ...input,
         eventId,
       });
+      
       res.status(201).json(availability);
     } catch (err) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({
+        return res.status(400).json({ 
           message: err.errors[0].message,
-          field: err.errors[0].path.join('.'),
+          field: err.errors[0].path.join('.') 
         });
       }
-      throw err;
+      res.status(404).json({ message: 'Event not found' });
     }
-  });
-
-  // Remove Availability
-  app.delete(api.events.removeAvailability.path, async (req, res) => {
-    const availabilityId = Number(req.params.availabilityId);
-    await storage.removeAvailability(availabilityId);
-    res.status(204).end();
   });
 
   // List Availabilities
@@ -95,31 +90,6 @@ export async function registerRoutes(
     const eventId = req.params.id;
     const availabilities = await storage.getAvailabilities(eventId);
     res.json(availabilities);
-  });
-
-  // Update Event
-  app.patch(api.events.update.path, async (req, res) => {
-    try {
-      const id = req.params.id;
-      const input = api.events.update.input.parse(req.body);
-      const event = await storage.updateEvent(id, input);
-      res.json(event);
-    } catch (err) {
-      if (err instanceof z.ZodError) {
-        return res.status(400).json({
-          message: err.errors[0].message,
-          field: err.errors[0].path.join('.'),
-        });
-      }
-      res.status(404).json({ message: 'Event not found' });
-    }
-  });
-
-  // Delete Event
-  app.delete(api.events.delete.path, async (req, res) => {
-    const id = req.params.id;
-    await storage.deleteEvent(id);
-    res.status(204).end();
   });
 
   // Remove Availability
@@ -132,27 +102,5 @@ export async function registerRoutes(
     res.status(204).end();
   });
 
-  // Seed Data
-  const existingEvents = await storage.getAllEvents();
-  if (existingEvents.length === 0) {
-    const today = new Date();
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    
-    const createdEvent = await storage.createEvent({
-      title: "Game Night",
-      description: "Let's play some board games! Please mark your availability.",
-      possibleDates: [today.toISOString(), tomorrow.toISOString()],
-    });
-    
-    await storage.addAvailability({
-      eventId: createdEvent.id,
-      participantName: "Alice",
-      availableDates: [today.toISOString()],
-    });
-    
-    console.log("Seeded database with initial event");
-  }
-
-  return httpServer;
+  return app;
 }

@@ -39,52 +39,11 @@ export const api = {
         404: errorSchemas.notFound,
       },
     },
-    update: {
-      method: 'PATCH' as const,
-      path: '/api/events/:id',
-      input: z.object({
-        title: z.string().optional(),
-        description: z.string().optional(),
-      }),
-      responses: {
-        200: z.custom<typeof events.$inferSelect>(),
-        400: errorSchemas.validation,
-        404: errorSchemas.notFound,
-      },
-    },
-    delete: {
-      method: 'DELETE' as const,
-      path: '/api/events/:id',
-      responses: {
-        204: z.void(),
-        404: errorSchemas.notFound,
-      },
-    },
-    // Endpoints for availabilities
-    addAvailability: {
-      method: 'POST' as const,
-      path: '/api/events/:id/availability',
-      input: insertAvailabilitySchema.omit({ eventId: true }), // Event ID comes from URL
-      responses: {
-        201: z.custom<typeof availabilities.$inferSelect>(),
-        400: errorSchemas.validation,
-        404: errorSchemas.notFound,
-      },
-    },
-    removeAvailability: {
-      method: 'DELETE' as const,
-      path: '/api/events/:id/availability/:availabilityId',
-      responses: {
-        204: z.void(),
-        404: errorSchemas.notFound,
-      },
-    },
-    listAvailabilities: {
+    list: {
       method: 'GET' as const,
-      path: '/api/events/:id/availability',
+      path: '/api/events',
       responses: {
-        200: z.array(z.custom<typeof availabilities.$inferSelect>()),
-        404: errorSchemas.notFound,
+        200: z.array(z.custom<typeof events.$inferSelect>()),
       },
     },
     update: {
@@ -105,11 +64,30 @@ export const api = {
         404: errorSchemas.notFound,
       },
     },
+    // Endpoints for availabilities
+    addAvailability: {
+      method: 'POST' as const,
+      path: '/api/events/:id/availability',
+      input: insertAvailabilitySchema.omit({ eventId: true }),
+      responses: {
+        201: z.custom<typeof availabilities.$inferSelect>(),
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
+      },
+    },
     removeAvailability: {
       method: 'DELETE' as const,
       path: '/api/events/:id/availability/:availabilityId',
       responses: {
         204: z.void(),
+        404: errorSchemas.notFound,
+      },
+    },
+    listAvailabilities: {
+      method: 'GET' as const,
+      path: '/api/events/:id/availability',
+      responses: {
+        200: z.array(z.custom<typeof availabilities.$inferSelect>()),
         404: errorSchemas.notFound,
       },
     }

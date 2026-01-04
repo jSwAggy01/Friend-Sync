@@ -2,10 +2,11 @@ import React, { useState, useMemo } from "react";
 import { useRoute, useLocation } from "wouter";
 import { useEvent, useEventAvailabilities, useAddAvailability, useRemoveAvailability, useUpdateEvent, useDeleteEvent } from "@/hooks/use-events";
 import { Button, Input, Card, cn } from "@/components/ui-elements";
-import { format, parseISO, isSameDay } from "date-fns";
-import { Share2, Check, Copy, UserPlus, Users, Calendar as CalendarIcon, Loader2, Sparkles, Trash2, Edit2, X, Save } from "lucide-react";
+import { format, parseISO } from "date-fns";
+import { UserPlus, Users, Share2, Check, Loader2, Sparkles, Trash2, Edit2, X, Save } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function EventDetails() {
   const [, params] = useRoute("/event/:id");
@@ -132,9 +133,6 @@ export default function EventDetails() {
     return acc;
   }, {} as Record<string, number>);
 
-  // Determine max availability for opacity scaling
-  const maxAvailability = Math.max(...Object.values(availabilityMap), 1);
-
   return (
     <div className="min-h-screen bg-background pb-20">
       
@@ -160,7 +158,7 @@ export default function EventDetails() {
                 <Button variant="ghost" size="icon" onClick={() => setIsEditingEvent(false)}>
                   <X className="w-4 h-4" />
                 </Button>
-                <Button variant="default" size="sm" onClick={handleSaveEvent} className="gap-2">
+                <Button variant="primary" size="sm" onClick={handleSaveEvent} className="gap-2">
                   <Save className="w-4 h-4" />
                   Save
                 </Button>
@@ -191,7 +189,7 @@ export default function EventDetails() {
             <textarea
               value={editDescription}
               onChange={(e) => setEditDescription(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-white border-2 border-border/50 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all resize-none min-h-[100px]"
+              className="w-full px-4 py-3 rounded-xl bg-card border-2 border-border/50 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all resize-none min-h-[100px] text-foreground"
               placeholder="Add description..."
             />
           ) : (
@@ -208,8 +206,8 @@ export default function EventDetails() {
             className={cn(
               "px-6 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2",
               activeTab === "respond" 
-                ? "bg-white text-primary shadow-sm ring-1 ring-black/5" 
-                : "text-muted-foreground hover:text-foreground hover:bg-white/50"
+                ? "bg-card text-primary shadow-sm ring-1 ring-black/5" 
+                : "text-muted-foreground hover:text-foreground hover:bg-card/50"
             )}
           >
             <UserPlus className="w-4 h-4" />
@@ -220,8 +218,8 @@ export default function EventDetails() {
             className={cn(
               "px-6 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2",
               activeTab === "results" 
-                ? "bg-white text-primary shadow-sm ring-1 ring-black/5" 
-                : "text-muted-foreground hover:text-foreground hover:bg-white/50"
+                ? "bg-card text-primary shadow-sm ring-1 ring-black/5" 
+                : "text-muted-foreground hover:text-foreground hover:bg-card/50"
             )}
           >
             <Users className="w-4 h-4" />
@@ -267,7 +265,7 @@ export default function EventDetails() {
                               "relative p-4 rounded-xl border-2 transition-all duration-200 flex flex-col items-center gap-1",
                               isSelected 
                                 ? "border-primary bg-primary/5 text-primary" 
-                                : "border-border bg-white text-muted-foreground hover:border-primary/30"
+                                : "border-border bg-card text-muted-foreground hover:border-primary/30"
                             )}
                           >
                             <span className="text-xs uppercase font-bold tracking-wider opacity-70">
@@ -396,7 +394,7 @@ export default function EventDetails() {
                     {possibleDates
                       .filter(d => availabilityMap[d] === Math.max(...Object.values(availabilityMap)))
                       .map(d => (
-                        <div key={d} className="bg-white px-4 py-2 rounded-lg border border-primary/20 shadow-sm text-sm font-medium">
+                        <div key={d} className="bg-card px-4 py-2 rounded-lg border border-primary/20 shadow-sm text-sm font-medium">
                           {format(parseISO(d), "EEEE, MMMM do")} 
                           <span className="ml-2 text-muted-foreground">({availabilityMap[d]} people)</span>
                         </div>
@@ -408,6 +406,7 @@ export default function EventDetails() {
           )}
         </AnimatePresence>
       </main>
+      <ThemeToggle />
     </div>
   );
 }

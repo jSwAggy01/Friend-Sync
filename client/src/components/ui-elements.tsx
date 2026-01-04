@@ -10,7 +10,7 @@ export function cn(...inputs: ClassValue[]) {
 // === BUTTON ===
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "outline" | "ghost";
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "icon";
   isLoading?: boolean;
 }
 
@@ -34,11 +34,13 @@ export function Button({
     sm: "h-9 px-4 text-sm",
     md: "h-11 px-6 text-base",
     lg: "h-14 px-8 text-lg",
+    icon: "h-10 w-10 p-0 flex items-center justify-center",
   };
 
   return (
     <button
       disabled={isLoading || disabled}
+      type={props.type || "button"}
       className={cn(
         "inline-flex items-center justify-center rounded-xl font-semibold transition-all duration-200",
         "active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none",
@@ -71,7 +73,7 @@ export function Input({ className, label, error, id, ...props }: InputProps) {
       <input
         id={id}
         className={cn(
-          "w-full px-4 py-3 rounded-xl bg-white border-2 border-border/50",
+          "w-full px-4 py-3 rounded-xl bg-background border-2 border-border/50",
           "text-foreground placeholder:text-muted-foreground",
           "focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10",
           "transition-all duration-200",
@@ -89,7 +91,7 @@ export function Input({ className, label, error, id, ...props }: InputProps) {
 export function Card({ className, children }: { className?: string, children: React.ReactNode }) {
   return (
     <div className={cn(
-      "bg-white rounded-2xl border border-border/50 shadow-xl shadow-black/5 overflow-hidden",
+      "bg-card text-card-foreground rounded-2xl border border-border shadow-xl shadow-black/5 overflow-hidden",
       className
     )}>
       {children}
