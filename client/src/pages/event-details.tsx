@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useRoute, useLocation } from "wouter";
 import { useEvent, useEventAvailabilities, useAddAvailability, useRemoveAvailability, useUpdateEvent, useDeleteEvent } from "@/hooks/use-events";
 import { Button, Input, Card, cn } from "@/components/ui-elements";
@@ -28,6 +28,17 @@ export default function EventDetails() {
   const isAdmin = new URLSearchParams(window.location.search).get("admin") === "true";
 
   const { data: event, isLoading: eventLoading, error: eventError } = useEvent(eventId);
+
+  // Update page title for sharing previews
+  useEffect(() => {
+    if (event?.title) {
+      document.title = `${event.title} | Friend Sync`;
+    }
+    return () => {
+      document.title = "Friend Sync | Simple Event Scheduling";
+    };
+  }, [event?.title]);
+
   const { data: availabilities, isLoading: availLoading } = useEventAvailabilities(eventId);
   const { mutate: addAvailability, isPending: isSubmitting } = useAddAvailability(eventId);
   const { mutate: removeAvailability } = useRemoveAvailability(eventId);
