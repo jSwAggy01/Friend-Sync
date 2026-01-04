@@ -29,15 +29,53 @@ export default function EventDetails() {
 
   const { data: event, isLoading: eventLoading, error: eventError } = useEvent(eventId);
 
-  // Update page title for sharing previews
+  // Update page title and meta tags for sharing previews
   useEffect(() => {
-    if (event?.title) {
+    if (event) {
       document.title = `${event.title} | Friend Sync`;
+      
+      // Update meta description
+      const description = event.description || "Find the perfect time to meet without the chaos.";
+      const metaDescription = document.querySelector('meta[name="description"]');
+      if (metaDescription) metaDescription.setAttribute("content", description);
+      
+      // Update Open Graph tags
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute("content", `${event.title} | Friend Sync`);
+      
+      const ogDescription = document.querySelector('meta[property="og:description"]');
+      if (ogDescription) ogDescription.setAttribute("content", description);
+      
+      // Update Twitter tags
+      const twitterTitle = document.querySelector('meta[property="twitter:title"]');
+      if (twitterTitle) twitterTitle.setAttribute("content", `${event.title} | Friend Sync`);
+      
+      const twitterDescription = document.querySelector('meta[property="twitter:description"]');
+      if (twitterDescription) twitterDescription.setAttribute("content", description);
     }
+    
     return () => {
-      document.title = "Friend Sync | Simple Event Scheduling";
+      const defaultTitle = "Friend Sync | Simple Event Scheduling";
+      const defaultDesc = "Find the perfect time to meet without the chaos. Create an event, select dates, and share with friends. No sign-up required.";
+      
+      document.title = defaultTitle;
+      
+      const metaDescription = document.querySelector('meta[name="description"]');
+      if (metaDescription) metaDescription.setAttribute("content", defaultDesc);
+      
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute("content", defaultTitle);
+      
+      const ogDescription = document.querySelector('meta[property="og:description"]');
+      if (ogDescription) ogDescription.setAttribute("content", defaultDesc);
+      
+      const twitterTitle = document.querySelector('meta[property="twitter:title"]');
+      if (twitterTitle) twitterTitle.setAttribute("content", defaultTitle);
+      
+      const twitterDescription = document.querySelector('meta[property="twitter:description"]');
+      if (twitterDescription) twitterDescription.setAttribute("content", defaultDesc);
     };
-  }, [event?.title]);
+  }, [event]);
 
   const { data: availabilities, isLoading: availLoading } = useEventAvailabilities(eventId);
   const { mutate: addAvailability, isPending: isSubmitting } = useAddAvailability(eventId);
